@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PassRate Test Runner</title>
+  <style>
+    body { font-family: monospace; background: #0f172a; color: #f8fafc; padding: 2rem; }
+    h1 { color: #38bdf8; }
+    .pass { color: #4ade80; }
+    .fail { color: #f87171; }
+    .log-line { margin: 4px 0; }
+    .summary { margin-top: 20px; font-weight: bold; font-size: 1.2rem; border-top: 1px solid #334155; padding-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>🧪 PassRate Browser Test Suite</h1>
+  <div id="output">Running tests...</div>
+
+  <script type="module">
+    import { secureRandom, escapeHtml, sanitizeCsvCell } from '../js/utils.js';
+    import { runPasswordAnalysis } from '../js/analyzer.js';
+    import { calculateEstimatedEntropy } from '../js/entropy.js';
+    import { analyzePersonalInfo } from '../js/personal-info.js';
+    import { generateRandomPassword } from '../js/generator.js';
+    import { generatePassphrase } from '../js/passphrase.js';
+    import { generatePhoneticPassword } from '../js/phonetic.js';
+    import { comparePasswords } from '../js/comparison.js';
+
+    const out = document.getElementById('output');
+    out.innerHTML = '';
+
+    let passed = 0;
+    let total = 0;
+
+    function assert(cond, msg) {
+      if (!cond) throw new Error(msg || 'Assertion failed');
+    }
+
+    function test(name, fn) {
+      total++;
+      try {
+        fn();
+        passed++;
+        const el = document.createElement('div');
+        el.className = 'log-line pass';
+        el.textContent = `✓ ${name}`;
+        out.appendChild(el);
+      } catch (err) {
+        const el = document.createElement('div');
+        el.className = 'log-line fail';
+        el.textContent = `❌ ${name}: ${err.message}`;
+        out.appendChild(el);
+      }
+    }
+
+    // 1. Utilities & Sanitization
+    test('secureRandom produces numbers in range [0, 10)', () => {
+      for (let i = 0; i < 50; i++) {
+        const n = secureRandom(10);
+        assert(n >= 0 && n < 10, 'Out of bounds');
+      }
+    });
+
+    test('escapeHtml prevents XSS injections', () => {
+      assert(escapeHtml('<script>') === '&lt;script&gt;', 'XSS fail');
+    });
+
+    test('sanitizeCsvCell protects CSV formula injection', () => {
+      assert(sanitizeCsvCell('=1+2') === '"\'=1+2"', 'Formula protection fail');
+      assert(sanitizeCsvCell('+cmd') === '"\'+cmd"', 'Formula protection fail');
+      assert(sanitizeCsvCell('@SUM(A1)') === '"\'@SUM(A1)"', 'Formula protection fail');
+      assert(sanitizeCsvCell('Normal') === '"Normal"', 'Formula protection fail');
+    });
+
+    // 2. Personal Info False Positive Elimination
+    test('analyzePersonalInfo eliminates false positives for short 2-char tokens ("Rahul" vs "Crystal")', () => {
+      const pData = { name: 'Rahul Sharma', nickname: 'Raj', birthdate: '1995-05-20' };
+      const res = analyzePersonalInfo('CrystalPass!99', pData);
+      assert(res.hasPersonalInfo === false, 'False positive triggered');
+    });
+
+    test('analyzePersonalInfo correctly flags exact name matches', () => {
+      const pData = { name: 'Rahul Sharma', nickname: 'Raj', birthdate: '1995-05-20' };
+      const res = analyzePersonalInfo('MyRahul2024!', pData);
+      assert(res.hasPersonalInfo === true, 'Failed to detect exact name');
+    });
+
+    // 3. Entropy & Scoring
+    test('calculateEstimatedEntropy accurately estimates pattern-adjusted entropy', () => {
+      const weak = calculateEstimatedEntropy('123456').estimatedEntropy;
+      const strong = calculateEstimatedEntropy('xK9#mQ2!vP7$zL1@').estimatedEntropy;
+      assert(weak < 25, 'Weak entropy high');
+      assert(strong > 70, 'Strong entropy low');
+    });
+
+    test('runPasswordAnalysis evaluates weighted scoring', () => {
+      const res = runPasswordAnalysis('password123');
+      assert(res.score < 50, 'Weak password scored too high');
+      assert(res.strength === 'Very Weak' || res.strength === 'Weak', 'Wrong rating');
+    });
+
+    // 4. Generators & Custom Anchor Words
+    test('generateRandomPassword respects character set rules', () => {
+      const pwd = generateRandomPassword({ length: 16, useUpper: true, useLower: true, useDigits: true, useSymbols: true, avoidAmbiguous: true });
+      assert(pwd.length === 16, 'Wrong length');
+      assert(!/[l1IO0]/.test(pwd), 'Ambiguous char present');
+    });
+
+    test('generatePassphrase includes user anchor word and unpredictability warning', () => {
+      const res = generatePassphrase({ numWords: 4, theme: 'eff', userWord: 'MyAnchor', addNumber: true, addSymbol: true });
+      assert(res.passphrase.includes('MyAnchor'), 'Anchor word missing');
+      assert(res.warningMessage.length > 0, 'Warning missing');
+    });
+
+    test('generatePhoneticPassword produces pronounceable syllables', () => {
+      const res = generatePhoneticPassword({ length: 4, style: 'syllable', separator: '-' });
+      assert(res.password.length > 5, 'Phonetic length invalid');
+      assert(res.guide.length > 0, 'Phonetic guide missing');
+    });
+
+    // 5. Comparison Engine
+    test('comparePasswords calculates deltas correctly', () => {
+      const comp = comparePasswords('password123', 'W7#mK!vQ2&nPxL9@');
+      assert(comp.deltaScore > 0, 'Score delta negative');
+      assert(comp.deltaEntropy > 0, 'Entropy delta negative');
+      assert(comp.verdictType === 'better', 'Wrong verdict');
+    });
+
+    const summary = document.createElement('div');
+    summary.className = 'summary';
+    summary.style.color = passed === total ? '#4ade80' : '#f87171';
+    summary.textContent = `Tests Completed: ${passed} / ${total} Passed`;
+    out.appendChild(summary);
+  </script>
+</body>
+</html>

@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PassRate — Password Security Analysis &amp; Generation Platform</title>
+  <meta name="description" content="Enterprise-grade password security analysis, entropy estimation, personal info detection, breach checks, and secure generation platform." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    (function() {
+      try {
+        var theme = localStorage.getItem('passrate-theme') || 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo" id="logo-brand">
+        <span class="logo-marker">┃</span>
+        <span>PASSRATE</span>
+      </div>
+      <nav class="header-nav">
+        <button class="nav-btn active" id="nav-analyze" data-tab="analyze">Analyze</button>
+        <button class="nav-btn" id="nav-generate" data-tab="generate">Generate</button>
+        <button class="nav-btn" id="nav-compare" data-tab="compare">Compare</button>
+        <button class="nav-btn" id="nav-email-leak" data-tab="email-leak">Email Leak Check</button>
+        <button class="nav-btn" id="nav-about" data-tab="about">About</button>
+        <button class="nav-btn" id="nav-faq" data-tab="faq">FAQ</button>
+        <button class="nav-btn" id="nav-contact" data-tab="contact">Contact Us</button>
+      </nav>
+      <div class="header-right">
+        <button class="theme-toggle-btn" id="theme-toggle" aria-label="Toggle dark/light mode" title="Switch between dark and light mode">
+          <svg class="theme-icon sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="theme-icon moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main">
+
+    <!-- ===== TAB: ANALYZE ===== -->
+    <section id="tab-analyze" class="tab-section active">
+      <div class="hero">
+        <div class="hero-tag">ANALYSIS — Password Security Assessment</div>
+        <h1 class="hero-title">How Strong Is Your Password?</h1>
+        <p class="hero-sub">Powered by entropy math, pattern detection &amp; breach database checks.</p>
+      </div>
+
+      <!-- Mode Selector Bar: Single Password vs Bulk Password Analyzer -->
+      <div class="gen-mode-bar margin-bottom-1" id="analyze-mode-selector">
+        <button type="button" class="gen-mode-btn active" id="analyze-mode-single">Single Password</button>
+        <button type="button" class="gen-mode-btn" id="analyze-mode-bulk">Bulk Password Analyzer</button>
+      </div>
+
+      <!-- SINGLE PASSWORD ANALYZER CONTAINER -->
+      <div id="analyze-single-container">
+        <!-- Password Input Bar -->
+        <div class="card input-card" id="input-card">
+          <div class="input-group">
+            <label for="password-input" class="input-label">Target Password</label>
+            <div class="input-wrapper">
+              <input
+                type="password"
+                id="password-input"
+                class="password-input"
+                placeholder="Enter password to evaluate..."
+                autocomplete="off"
+                spellcheck="false"
+                aria-label="Password to analyze"
+              />
+              <button class="clear-btn" id="clear-btn" aria-label="Clear password" style="display:none">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+              <button class="toggle-visibility" id="toggle-vis" aria-label="Toggle password visibility">
+                <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg class="eye-closed hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                  <line x1="1" y1="1" x2="23" y2="23"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PERSONAL INFORMATION ANALYZER -->
+        <div class="personal-info-card collapsed" id="personal-info-card">
+          <div class="personal-info-header">
+            <div class="personal-title-group">
+              <svg class="personal-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              <span class="personal-info-title">PERSONAL INFORMATION ANALYZER</span>
+            </div>
+            <button class="personal-toggle-btn" type="button" aria-label="Toggle personal information form">
+              <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+          </div>
+
+          <div class="personal-info-body" id="personal-info-body" style="display:none">
+            <p class="personal-info-description">
+              Targeted attacks test personal details first. Enter your details below to detect if your password incorporates your full name, nickname, or birthdate (100% local browser evaluation).
+            </p>
+            <div class="personal-fields-grid">
+              <div class="field-group">
+                <label for="personal-name" class="field-label">Full Name</label>
+                <input type="text" id="personal-name" class="field-input" placeholder="e.g. Alex Morgan" autocomplete="off" spellcheck="false" />
+              </div>
+              <div class="field-group">
+                <label for="personal-nickname" class="field-label">Nickname</label>
+                <input type="text" id="personal-nickname" class="field-input" placeholder="e.g. Alex" autocomplete="off" spellcheck="false" />
+              </div>
+              <div class="field-group">
+                <label for="personal-birthdate" class="field-label">Birthdate</label>
+                <input type="date" id="personal-birthdate" class="field-input" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECURITY SCALE INDICATOR -->
+        <div class="security-scale-card" id="strength-card">
+          <div class="scale-header">
+            <span class="scale-title">Security Scale Assessment</span>
+            <div class="scale-score-display">
+              <span class="scale-score-num" id="strength-score-val">0</span>
+              <span style="font-family: var(--font-mono); color: var(--text-muted);">/ 100</span>
+              <!-- Fallback DOM IDs for test suite & legacy JS -->
+              <span id="strength-score" class="hidden">0</span>
+              <span id="strength-label" class="hidden">—</span>
+            </div>
+          </div>
+
+          <div class="scale-track-wrapper">
+            <div class="scale-pin" id="scale-pin">▲</div>
+            <div class="scale-track">
+              <div class="scale-fill" id="meter-fill"></div>
+            </div>
+          </div>
+
+          <div class="scale-labels">
+            <span>WEAK</span>
+            <span>FAIR</span>
+            <span>STRONG</span>
+            <span>EXCELLENT</span>
+          </div>
+        </div>
+
+        <!-- TECHNICAL METRICS GRID (4-COLUMN) -->
+        <div class="metrics-grid-4">
+          <div class="metric-tile">
+            <div class="metric-tile-label">LENGTH</div>
+            <div class="metric-tile-value" id="length-val">—</div>
+            <span id="length-value" class="hidden">—</span>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-tile-label">EST. ENTROPY</div>
+            <div class="metric-tile-value" id="entropy-val">—</div>
+            <span id="entropy-value" class="hidden">—</span>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-tile-label">CHARSET SPACE</div>
+            <div class="metric-tile-value" id="charset-val">—</div>
+            <span id="charset-value" class="hidden">—</span>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-tile-label">UNIQUE SYMBOLS</div>
+            <div class="metric-tile-value" id="unique-val">—</div>
+            <span id="unique-chars-val" class="hidden">—</span>
+          </div>
+        </div>
+
+        <!-- TECHNICAL REPORT SECTIONS -->
+        <div class="card">
+          <!-- Character Distribution -->
+          <div class="report-section" style="border-top: none; margin-top: 0; padding-top: 0;">
+            <div class="report-section-header">CHARACTER DISTRIBUTION &amp; COMPOSITION</div>
+            <div class="char-composition-grid">
+              <div class="char-comp-item">
+                <span class="char-comp-name">Uppercase (A–Z)</span>
+                <span class="char-comp-count" id="b-upper">0</span>
+              </div>
+              <div class="char-comp-item">
+                <span class="char-comp-name">Lowercase (a–z)</span>
+                <span class="char-comp-count" id="b-lower">0</span>
+              </div>
+              <div class="char-comp-item">
+                <span class="char-comp-name">Digits (0–9)</span>
+                <span class="char-comp-count" id="b-digits">0</span>
+              </div>
+              <div class="char-comp-item">
+                <span class="char-comp-name">Symbols (!@#$)</span>
+                <span class="char-comp-count" id="b-symbols">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pattern & Dictionary -->
+          <div class="report-section" id="patterns-card">
+            <div class="report-section-header">PATTERN &amp; DICTIONARY DETECTED</div>
+            <div class="feedback-banner" id="feedback-banner">
+              <span id="feedback-text">Type a password above to initiate live analysis.</span>
+            </div>
+            <div id="patterns-list" class="hidden"></div>
+            <div id="breach-card" class="hidden"></div>
+          </div>
+
+          <!-- Breach & Exposure (HIBP) -->
+          <div class="report-section" id="hibp-breach-card">
+            <div class="report-section-header">BREACH &amp; EXPOSURE CHECK (HIBP)</div>
+            <div class="hibp-status-box">
+              <div class="hibp-icon-mono" id="hibp-icon">🛡️</div>
+              <div class="hibp-details">
+                <div class="hibp-top-row">
+                  <span class="hibp-label">Breach Database Check</span>
+                  <span class="hibp-badge checking" id="hibp-badge">Ready</span>
+                </div>
+                <p class="hibp-message" id="hibp-message">Safely checks if your password has appeared in data breaches without sending your full password.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recommendations -->
+          <div class="report-section" id="recommendations-box" style="display:none">
+            <div class="report-section-header">RECOMMENDATIONS &amp; ACTION ITEMS</div>
+            <ul class="recommendations-list" id="recommendations-list"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- BULK PASSWORD ANALYZER CONTAINER -->
+      <div id="analyze-bulk-container" class="hidden">
+        <div class="card margin-bottom-1">
+          <div class="gen-option-group">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+              <label for="bulk-analyze-textarea" class="input-label">Paste Password List (One per line)</label>
+              <label for="bulk-analyze-file-input" class="action-btn-mono" style="cursor:pointer; font-size:0.7rem; padding:0.25rem 0.5rem;">
+                <span>📁</span> UPLOAD FILE
+                <input type="file" id="bulk-analyze-file-input" accept=".txt,.csv" style="display:none;" />
+              </label>
+            </div>
+            <textarea
+              id="bulk-analyze-textarea"
+              class="password-input"
+              rows="6"
+              placeholder="Paste passwords here (one per line)...&#10;password123&#10;Tr0ub4dor&amp;3&#10;correct-horse-battery"
+              style="font-family: var(--font-mono); font-size: 0.85rem; resize: vertical;"
+            ></textarea>
+          </div>
+          <div style="display:flex; gap:0.5rem; margin-top:0.75rem;">
+            <button class="generate-btn" id="btn-run-bulk-analysis" style="margin-top:0; flex:1;">
+              <span>⚡</span>
+              <span>ANALYZE BATCH →</span>
+            </button>
+            <button class="action-btn-mono" id="btn-clear-bulk-analysis" style="padding:0 0.85rem;">
+              <span>CLEAR</span>
+            </button>
+          </div>
+          <div id="bulk-analyze-error" class="feedback-banner margin-top-1 hidden" style="color:#ef4444; border-color:rgba(239,68,68,0.3); background-color:rgba(239,68,68,0.08);"></div>
+        </div>
+
+        <div id="bulk-analysis-results-container" class="hidden" style="margin-top:1rem;">
+          <!-- Summary Stats Grid -->
+          <div class="metrics-grid-4 margin-bottom-1">
+            <div class="metric-tile">
+              <div class="metric-tile-label">TOTAL ANALYZED</div>
+              <div class="metric-tile-value" id="bulk-stat-total">0</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-tile-label">AVG. ENTROPY</div>
+              <div class="metric-tile-value" id="bulk-stat-avg-entropy">0 bits</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-tile-label">AVG. SCORE</div>
+              <div class="metric-tile-value" id="bulk-stat-avg-score">0/100</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-tile-label">WEAK / CRITICAL</div>
+              <div class="metric-tile-value" id="bulk-stat-weak-count" style="color:var(--c-very-weak);">0</div>
+            </div>
+          </div>
+
+          <!-- Filter Bar & Export Toolbar -->
+          <div class="card" style="padding:0.75rem 1rem; margin-bottom:1rem;">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem;">
+              <div style="display:flex; gap:0.5rem; flex:1; min-width:200px;">
+                <input type="text" id="bulk-analysis-search" class="password-input" placeholder="Filter passwords..." style="padding:0.4rem 0.75rem; font-size:0.8rem;" />
+                <select id="bulk-analysis-filter-rating" class="gen-select" style="width:auto; min-width:120px; padding:0.4rem 0.5rem;">
+                  <option value="all">All Ratings</option>
+                  <option value="weak">Weak / Very Weak</option>
+                  <option value="moderate">Moderate</option>
+                  <option value="strong">Strong / Very Strong</option>
+                </select>
+              </div>
+              <div style="display:flex; gap:0.5rem;">
+                <button class="action-btn-mono" id="btn-export-bulk-analysis-csv" style="font-size:0.7rem;">CSV EXPORT</button>
+                <button class="action-btn-mono" id="btn-export-bulk-analysis-txt" style="font-size:0.7rem;">TXT EXPORT</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Results Data Table -->
+          <div class="card" style="padding:0; overflow:hidden;">
+            <div class="bulk-table-container">
+              <table class="bulk-table">
+                <thead>
+                  <tr>
+                    <th class="col-idx">#</th>
+                    <th class="col-pwd">PASSWORD</th>
+                    <th class="col-len">LEN</th>
+                    <th class="col-entropy">ENTROPY</th>
+                    <th class="col-rating">RATING</th>
+                    <th class="col-issues">ISSUES DETECTED</th>
+                    <th class="col-action">ACTION</th>
+                  </tr>
+                </thead>
+                <tbody id="bulk-analysis-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TAB: GENERATE ===== -->
+    <section id="tab-generate" class="tab-section hidden">
+      <div class="hero">
+        <div class="hero-tag">GENERATOR — Cryptographically Secure Output</div>
+        <h1 class="hero-title">Generate High-Entropy Credentials</h1>
+        <p class="hero-sub">Customizable Web-Crypto random passwords and phonetic words.</p>
+      </div>
+
+      <!-- Mode Selector Bar -->
+      <div class="gen-mode-bar">
+        <button type="button" class="gen-mode-btn active" id="gen-mode-random">Random</button>
+        <button type="button" class="gen-mode-btn" id="gen-mode-phonetic">Phonetic</button>
+        <button type="button" class="gen-mode-btn" id="gen-mode-bulk">Bulk Batch Generator</button>
+      </div>
+
+      <!-- Workbench Grid Layout -->
+      <div class="workbench-grid">
+        <!-- Controls Column -->
+        <div class="card">
+          <!-- MODE 1: Random -->
+          <div id="gen-controls-random">
+            <div class="gen-option-group">
+              <div class="input-label" style="display:flex; justify-content:space-between;">
+                <span>Password Length</span>
+                <strong id="gen-length-display" style="color:var(--text);">16</strong>
+              </div>
+              <div class="slider-wrapper">
+                <input type="range" id="gen-length" min="4" max="64" value="16" class="slider" />
+              </div>
+            </div>
+
+            <div class="gen-checkboxes">
+              <label class="checkbox-label">
+                <input type="checkbox" id="gen-upper" checked />
+                <span>Uppercase (A–Z)</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="gen-lower" checked />
+                <span>Lowercase (a–z)</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="gen-digits" checked />
+                <span>Digits (0–9)</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="gen-symbols" checked />
+                <span>Symbols (!@#$…)</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="gen-ambiguous" />
+                <span>Avoid Ambiguous (il1Lo0O)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- MODE 2: Phonetic -->
+          <div id="gen-controls-phonetic" class="hidden">
+            <div class="gen-option-group">
+              <div class="input-label" style="display:flex; justify-content:space-between;">
+                <span>Length / Syllables</span>
+                <strong id="gen-phonetic-display" style="color:var(--text);">4</strong>
+              </div>
+              <div class="slider-wrapper">
+                <input type="range" id="gen-phonetic-len" min="3" max="8" value="4" class="slider" />
+              </div>
+            </div>
+
+            <div class="gen-option-group">
+              <label for="gen-phonetic-style" class="input-label">Phonetic Pattern</label>
+              <select id="gen-phonetic-style" class="gen-select">
+                <option value="syllable">Alternating Syllables (Kav-Ro-Za)</option>
+                <option value="nato">NATO Voice Alphabet (Delta-Whisky)</option>
+              </select>
+            </div>
+
+            <div class="gen-option-group">
+              <label for="gen-phonetic-sep" class="input-label">Separator</label>
+              <select id="gen-phonetic-sep" class="gen-select">
+                <option value="-">Hyphen (-)</option>
+                <option value=".">Period (.)</option>
+                <option value="_">Underscore (_)</option>
+                <option value=" ">Space ( )</option>
+                <option value="none">None (Kavrozamin)</option>
+              </select>
+            </div>
+
+            <div class="gen-option-group">
+              <label for="gen-phonetic-casing" class="input-label">Casing</label>
+              <select id="gen-phonetic-casing" class="gen-select">
+                <option value="title">Title Case (Kav-Ro)</option>
+                <option value="lower">lowercase (kav-ro)</option>
+                <option value="upper">UPPERCASE (KAV-RO)</option>
+              </select>
+            </div>
+
+            <div class="gen-option-group">
+              <label for="gen-phonetic-user" class="input-label">Custom Voice Tag (Optional)</label>
+              <input type="text" id="gen-phonetic-user" class="field-input" style="width:100%;" placeholder="e.g. Zen" />
+            </div>
+
+            <div class="gen-checkboxes">
+              <label class="checkbox-label">
+                <input type="checkbox" id="gen-phonetic-num" checked />
+                <span>Append Digits</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="gen-phonetic-sym" checked />
+                <span>Append Symbol</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- MODE 3: Bulk Batch Generator -->
+          <div id="gen-controls-bulk" class="hidden">
+            <div class="gen-option-group">
+              <label for="gen-bulk-quantity" class="input-label">Batch Quantity</label>
+              <select id="gen-bulk-quantity" class="gen-select">
+                <option value="5">5 Passwords</option>
+                <option value="10" selected>10 Passwords</option>
+                <option value="25">25 Passwords</option>
+                <option value="50">50 Passwords</option>
+                <option value="100">100 Passwords</option>
+              </select>
+            </div>
+
+            <div class="gen-option-group">
+              <label for="gen-bulk-style" class="input-label">Batch Type</label>
+              <select id="gen-bulk-style" class="gen-select">
+                <option value="random">Random Characters (16 chars)</option>
+                <option value="phonetic">Phonetic Pronounceable</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="generate-btn" id="generate-btn">
+            <span>⚡</span>
+            <span id="generate-btn-text">Generate Password</span>
+          </button>
+        </div>
+
+        <!-- Workbench Output Column -->
+        <div class="gen-workbench-panel">
+          <div>
+            <div class="input-label">TECHNICAL WORKBENCH OUTPUT</div>
+            <div class="gen-result" id="gen-result">
+              <div class="workbench-output-box">
+                <span class="gen-password-text" id="gen-password-text">—</span>
+                <button class="action-btn-mono" id="copy-btn">COPY</button>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:0.85rem; margin-top:0.5rem;">
+                <span class="gen-strength-label" id="gen-strength-label" style="font-weight:600;">—</span>
+                <span class="gen-entropy-label" id="gen-entropy-label" style="color:var(--text-muted);">—</span>
+              </div>
+              <div style="height:6px; background-color:var(--meter-track-bg); border-radius:3px; margin-top:0.75rem; overflow:hidden;">
+                <div class="gen-meter-fill" id="gen-meter-fill" style="height:100%; width:0%; background-color:var(--accent);"></div>
+              </div>
+              <div id="gen-pronunciation-guide" class="feedback-banner margin-top-1 hidden"></div>
+            </div>
+
+            <!-- Bulk Generator Container -->
+            <div class="bulk-result-container hidden" id="bulk-result-container">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem;">
+                <span class="input-label">BATCH RESULTS (<span id="bulk-count-label">10</span> ITEM BATCH)</span>
+                <div style="display:flex; gap:0.5rem;">
+                  <button class="action-btn-mono" id="btn-copy-bulk">COPY ALL</button>
+                  <button class="action-btn-mono" id="btn-export-txt">TXT EXPORT</button>
+                  <button class="action-btn-mono" id="btn-export-csv">CSV EXPORT</button>
+                </div>
+              </div>
+              <div id="bulk-passwords-list" style="display:flex; flex-direction:column; gap:0.5rem; max-height:400px; overflow-y:auto;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TAB: COMPARE ===== -->
+    <section id="tab-compare" class="tab-section hidden">
+      <div class="hero">
+        <div class="hero-tag">DIFFERENTIAL ANALYSIS — Side-by-Side Comparison</div>
+        <h1 class="hero-title">Compare Password Strength</h1>
+        <p class="hero-sub">Audit your current credentials against proposed replacements to verify security gains.</p>
+      </div>
+
+      <div class="compare-grid">
+        <!-- Password A -->
+        <div class="card">
+          <div class="compare-card-title">PASSWORD A (CURRENT)</div>
+          <div class="input-wrapper margin-bottom-1">
+            <input type="password" id="cmp-pwd-a" class="password-input" placeholder="Enter current password..." autocomplete="off" spellcheck="false" />
+            <button class="toggle-visibility toggle-cmp-vis" data-target="cmp-pwd-a" aria-label="Toggle password visibility">
+              <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="eye-closed hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+          <div class="compare-score-box">
+            <span class="compare-score-val" id="cmp-score-a">0%</span>
+            <span class="scale-score-label" id="cmp-label-a">—</span>
+          </div>
+          <div style="height:6px; background:var(--meter-track-bg); border-radius:3px; overflow:hidden;" class="margin-bottom-1">
+            <div class="meter-fill" id="cmp-meter-a" style="height:100%; width:0%;"></div>
+          </div>
+          <div class="compare-stats">
+            <div class="cmp-stat"><span>Entropy</span><strong id="cmp-entropy-a">—</strong></div>
+            <div class="cmp-stat"><span>Length</span><strong id="cmp-length-a">—</strong></div>
+            <div class="cmp-stat"><span>Charset</span><strong id="cmp-charset-a">—</strong></div>
+          </div>
+        </div>
+
+        <!-- Password B -->
+        <div class="card">
+          <div class="compare-card-title">PASSWORD B (PROPOSED)</div>
+          <div class="input-wrapper margin-bottom-1">
+            <input type="password" id="cmp-pwd-b" class="password-input" placeholder="Enter proposed replacement..." autocomplete="off" spellcheck="false" />
+            <button class="toggle-visibility toggle-cmp-vis" data-target="cmp-pwd-b" aria-label="Toggle password visibility">
+              <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="eye-closed hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+          <div class="compare-score-box">
+            <span class="compare-score-val" id="cmp-score-b">0%</span>
+            <span class="scale-score-label" id="cmp-label-b">—</span>
+          </div>
+          <div style="height:6px; background:var(--meter-track-bg); border-radius:3px; overflow:hidden;" class="margin-bottom-1">
+            <div class="meter-fill" id="cmp-meter-b" style="height:100%; width:0%;"></div>
+          </div>
+          <div class="compare-stats">
+            <div class="cmp-stat"><span>Entropy</span><strong id="cmp-entropy-b">—</strong></div>
+            <div class="cmp-stat"><span>Length</span><strong id="cmp-length-b">—</strong></div>
+            <div class="cmp-stat"><span>Charset</span><strong id="cmp-charset-b">—</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Differential Summary Card -->
+      <div class="card" id="compare-summary-card">
+        <div class="report-section-header">SECURITY GAIN DIFFERENTIAL</div>
+        <div class="metrics-grid-4 margin-bottom-1">
+          <div class="metric-tile">
+            <div class="metric-tile-label">SCORE IMPACT</div>
+            <div class="metric-tile-value" id="cmp-delta-score">0%</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-tile-label">ENTROPY GAIN</div>
+            <div class="metric-tile-value" id="cmp-delta-entropy">+0 bits</div>
+          </div>
+          <div class="metric-tile" style="grid-column: span 2;">
+            <div class="metric-tile-label">SECURITY VERDICT</div>
+            <div class="metric-tile-value" id="cmp-verdict" style="font-size:1rem;">Enter passwords to compare</div>
+          </div>
+        </div>
+        <div id="cmp-improvements-box">
+          <div class="input-label margin-bottom-1">TECHNICAL DIFFERENCES:</div>
+          <ul class="recommendations-list" id="cmp-improvements-list">
+            <li>Type passwords in both fields above to view live security diff.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TAB: EMAIL LEAK CHECK ===== -->
+    <section id="tab-email-leak" class="tab-section hidden">
+      <div class="hero">
+        <div class="hero-tag">DATA BREACH SEARCH — Exposure Analysis</div>
+        <h1 class="hero-title">Email Data Leak Checker</h1>
+        <p class="hero-sub">Verify if your email address has been exposed in known dark web data breaches.</p>
+      </div>
+
+      <div class="card email-search-card">
+        <div class="card-header-clean margin-bottom-1">
+          <div class="card-title-clean">
+            <span>✉️</span> SEARCH BREACH REPOSITORIES
+          </div>
+          <span class="badge-mono">PUBLIC LEAK INTELLIGENCE</span>
+        </div>
+
+        <!-- Mode Toggle: Single vs Bulk Email Scanner -->
+        <div class="generator-mode-selector margin-bottom-1" style="display:flex; gap:0.5rem; justify-content:center;">
+          <button type="button" class="gen-mode-btn active" id="email-mode-single" style="flex:1;">Single Email</button>
+          <button type="button" class="gen-mode-btn" id="email-mode-bulk" style="flex:1;">Bulk Email Scanner</button>
+        </div>
+
+        <form id="email-leak-form">
+          <!-- Single Email Container -->
+          <div id="single-email-container" class="input-group">
+            <label for="email-leak-input" class="input-label">Target Email Address</label>
+            <div class="email-input-flex">
+              <input
+                type="email"
+                id="email-leak-input"
+                class="password-input"
+                placeholder="name@example.com"
+                autocomplete="email"
+                spellcheck="false"
+              />
+              <button type="submit" class="email-search-btn" id="email-search-btn" style="min-width: 140px;">
+                <span>SCAN</span>
+              </button>
+            </div>
+            <div id="single-email-error" class="feedback-banner margin-top-1 hidden" style="color:#ef4444; border-color:rgba(239,68,68,0.3); background-color:rgba(239,68,68,0.08); font-size:0.85rem; font-family:var(--font-mono);"></div>
+          </div>
+
+          <!-- Bulk Email Container -->
+          <div id="bulk-email-container" class="input-group hidden">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.6rem;">
+              <label for="bulk-email-input" class="input-label" style="margin:0;">Target Email List (Paste or Upload File)</label>
+              <div style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap;">
+                <span class="badge-mono" id="bulk-email-detected-count">0 emails detected</span>
+                <input type="file" id="bulk-email-file-input" accept=".txt,.csv,.json" class="hidden" />
+                <button type="button" class="pill-btn" id="bulk-email-upload-btn">📂 Upload File (.txt / .csv)</button>
+                <button type="button" class="pill-btn" id="bulk-email-sample-btn">💡 Sample</button>
+                <button type="button" class="pill-btn" id="bulk-email-clear-btn">🗑️ Clear</button>
+              </div>
+            </div>
+
+            <div class="bulk-email-dropzone" id="bulk-email-dropzone">
+              <textarea
+                id="bulk-email-input"
+                class="password-input mono bulk-email-textarea"
+                rows="5"
+                placeholder="Paste list of emails here (one per line, comma or space separated)&#10;e.g. user1@example.com, user2@domain.org&#10;...or click 'Upload File' / drag & drop a file here!"
+                spellcheck="false"
+              ></textarea>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.85rem; gap:1rem; flex-wrap:wrap;">
+              <div style="font-size:0.8rem; color:var(--text-muted); font-family:var(--font-mono);">
+                ⚡ Batch scan targets against public breach repositories.
+              </div>
+              <button type="submit" class="email-search-btn" id="bulk-email-search-btn" style="min-width: 140px;">
+                <span>SCAN</span>
+              </button>
+            </div>
+            <div id="bulk-email-error" class="feedback-banner margin-top-1 hidden" style="color:#ef4444; border-color:rgba(239,68,68,0.3); background-color:rgba(239,68,68,0.08); font-size:0.85rem; font-family:var(--font-mono);"></div>
+          </div>
+        </form>
+      </div>
+
+      <div id="email-leak-loading" class="card hidden">
+        <div style="font-family:var(--font-mono); text-align:center; padding:2rem; color:var(--accent);">
+          SEARCHING BREACH REPOSITORIES...
+        </div>
+      </div>
+
+      <!-- Bulk Scanner Progress Card -->
+      <div id="bulk-email-progress-card" class="card hidden margin-bottom-1" style="width:100%;">
+        <div style="display:flex; justify-content:space-between; align-items:center;" class="margin-bottom-1">
+          <strong style="font-family:var(--font-mono); color:var(--accent); font-size:0.9rem;" id="bulk-progress-status-text">SCANNING EMAILS IN PROGRESS...</strong>
+          <span style="font-family:var(--font-mono); font-size:0.85rem; color:var(--text-muted);" id="bulk-progress-count">0 / 0</span>
+        </div>
+        <div style="height:8px; background:var(--meter-track-bg); border-radius:4px; overflow:hidden;" class="margin-bottom-1">
+          <div id="bulk-progress-bar" style="height:100%; width:0%; background:var(--accent); transition:width 0.2s ease;"></div>
+        </div>
+        <div style="font-size:0.82rem; color:var(--text-muted); font-family:var(--font-mono);" id="bulk-progress-current-email">Preparing scan...</div>
+      </div>
+
+      <div id="email-leak-results" class="hidden"></div>
+      <div id="bulk-email-results" class="hidden"></div>
+    </section>
+
+    <!-- ===== TAB: ABOUT ===== -->
+    <section id="tab-about" class="tab-section hidden">
+      <div class="hero">
+        <div class="hero-tag">ARCHITECTURE &amp; PURPOSE — Technical Documentation</div>
+        <h1 class="hero-title">About PassRate Platform</h1>
+        <p class="hero-sub">Zero-knowledge client-side execution, spatial entropy math, NIST 800-63B standards, and comprehensive security functions.</p>
+      </div>
+
+      <!-- Purpose Card -->
+      <div class="card margin-bottom-1">
+        <div class="report-section-header">🎯 PURPOSE OF PASSRATE</div>
+        <p style="font-size:0.92rem; line-height:1.6; color:var(--text-main); margin-bottom:0.75rem;">
+          PassRate is an enterprise-grade, privacy-first credential security platform designed to empower individuals, security auditors, and developers to evaluate, generate, and audit credentials with low risk of exposure.
+        </p>
+        <p style="font-size:0.9rem; line-height:1.6; color:var(--text-muted);">
+          Traditional online password testers often transmit your passwords over the internet or store them in central cloud logs, creating severe privacy risks. PassRate solves this problem by using a <strong>100% client-side, zero-knowledge architecture</strong>. All spatial entropy math, dictionary pattern detection, and personal details matching are executed entirely within your browser engine.
+        </p>
+      </div>
+
+      <!-- Main Functions Card -->
+      <div class="card margin-bottom-1">
+        <div class="report-section-header">⚡ MAIN FUNCTIONS &amp; CAPABILITIES</div>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:1rem; margin-top:0.75rem;">
+          
+          <div style="padding:1rem; border:1px solid var(--border); border-radius:var(--radius-sm); background-color:rgba(255,255,255,0.02);">
+            <div style="font-weight:600; font-family:var(--font-mono); font-size:0.9rem; margin-bottom:0.4rem; color:var(--accent);">1. Strength &amp; Spatial Entropy Math</div>
+            <div style="font-size:0.83rem; line-height:1.5; color:var(--text-muted);">
+              Calculates real-time information entropy (bits), character set diversity, length scoring, and crack time estimates across CPU, GPU, and cloud clusters. Integrates HIBP SHA-1 k-Anonymity breach detection.
+            </div>
+          </div>
+
+          <div style="padding:1rem; border:1px solid var(--border); border-radius:var(--radius-sm); background-color:rgba(255,255,255,0.02);">
+            <div style="font-weight:600; font-family:var(--font-mono); font-size:0.9rem; margin-bottom:0.4rem; color:var(--accent);">2. Personal Details &amp; Pattern Audit</div>
+            <div style="font-size:0.83rem; line-height:1.5; color:var(--text-muted);">
+              Identifies personal info exposure (Name, Nickname, DOB) alongside keyboard walks (<code style="color:var(--accent);">qwerty</code>), sequential runs (<code style="color:var(--accent);">12345</code>), and repeated character runs (<code style="color:var(--accent);">aaa</code>) displayed line-by-line.
+            </div>
+          </div>
+
+          <div style="padding:1rem; border:1px solid var(--border); border-radius:var(--radius-sm); background-color:rgba(255,255,255,0.02);">
+            <div style="font-weight:600; font-family:var(--font-mono); font-size:0.9rem; margin-bottom:0.4rem; color:var(--accent);">3. Single &amp; Bulk Password Analysis</div>
+            <div style="font-size:0.83rem; line-height:1.5; color:var(--text-muted);">
+              Toggle between Single mode and Bulk Analyzer mode to audit lists of up to 500 passwords at once. Generates average entropy stats, weakness reports, and CSV formula-injection-protected exports.
+            </div>
+          </div>
+
+          <div style="padding:1rem; border:1px solid var(--border); border-radius:var(--radius-sm); background-color:rgba(255,255,255,0.02);">
+            <div style="font-weight:600; font-family:var(--font-mono); font-size:0.9rem; margin-bottom:0.4rem; color:var(--accent);">4. Password &amp; Passphrase Generator</div>
+            <div style="font-size:0.83rem; line-height:1.5; color:var(--text-muted);">
+              Generates cryptographic Random passwords, memorable EFF multi-word Passphrases, and Speakable Phonetic passwords. Includes a Bulk Batch Generator with 1-click single/bulk copying and file export.
+            </div>
+          </div>
+
+          <div style="padding:1rem; border:1px solid var(--border); border-radius:var(--radius-sm); background-color:rgba(255,255,255,0.02);">
+            <div style="font-weight:600; font-family:var(--font-mono); font-size:0.9rem; margin-bottom:0.4rem; color:var(--accent);">5. Side-by-Side Differential Comparison</div>
+            <div style="font-size:0.83rem; line-height:1.5; color:var(--text-muted);">
+              Compares Password A (Current) vs Password B (Proposed) side-by-side to measure exact score deltas (<code style="color:#10b981">+35%</code>), entropy gains (<code style="color:#10b981">+24 bits</code>), and tailored upgrade steps.
+            </div>
+          </div>
+
+          <div style="padding:1rem; border:1px solid var(--border); border-radius:var(--radius-sm); background-color:rgba(255,255,255,0.02);">
+            <div style="font-weight:600; font-family:var(--font-mono); font-size:0.9rem; margin-bottom:0.4rem; color:var(--accent);">6. Email Data Leak Checker</div>
+            <div style="font-size:0.83rem; line-height:1.5; color:var(--text-muted);">
+              Scans public breach repositories to verify if an email address was compromised in dark web leaks, identifying breached data classes (Passwords, DOB, IPs) and recovery recommendations.
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Technical Models -->
+      <div class="card margin-bottom-1">
+        <div class="report-section-header">SCORING SYSTEM MODEL</div>
+        <div class="score-table">
+          <div class="score-row header-row">
+            <span>PARAMETER</span><span>MAX WEIGHT</span><span>SPECIFICATION</span>
+          </div>
+          <div class="score-row"><span>Password Length</span><span>50 pts</span><span>Length L × log2(Charset). Recommended 16+ chars.</span></div>
+          <div class="score-row"><span>Entropy Bits</span><span>50 pts</span><span>Shannon entropy with character uniqueness multiplier.</span></div>
+          <div class="score-row"><span>Breach Match</span><span>-60 pts</span><span>HIBP k-Anonymity match or common blocklist match.</span></div>
+          <div class="score-row"><span>Weak Pattern</span><span>-10 pts</span><span>Keyboard walks, sequential runs, repeated characters.</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="report-section-header">ATTACK SPEED REFERENCE</div>
+        <div class="score-table">
+          <div class="score-row header-row"><span>ATTACK METHOD</span><span>GUESSES / SEC</span></div>
+          <div class="score-row"><span>Online Rate-Limited Login</span><span>~10</span></div>
+          <div class="score-row"><span>Offline CPU Brute-Force</span><span>~1,000,000,000</span></div>
+          <div class="score-row"><span>Offline GPU Rig</span><span>~100,000,000,000</span></div>
+          <div class="score-row"><span>Cloud GPU Cluster</span><span>~10,000,000,000,000</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TAB: FAQ ===== -->
+    <section id="tab-faq" class="tab-section hidden">
+      <div class="hero">
+        <div class="hero-tag">HELP &amp; FAQ — Frequently Asked Questions</div>
+        <h1 class="hero-title">Frequently Asked Questions</h1>
+        <p class="hero-sub">Security model, privacy assurance, and usage guides.</p>
+      </div>
+
+      <div class="faq-list">
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">
+            <span>What is PassRate and how does it protect my privacy?</span>
+            <span style="font-family:var(--font-mono); color:var(--accent);">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>PassRate is an enterprise-grade password security platform that runs 100% locally in your web browser. All password strength scoring, spatial entropy calculations, pattern detection, and passphrase generation occur client-side. No passwords are ever stored or sent over the network.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">
+            <span>How does the live HIBP breach check work?</span>
+            <span style="font-family:var(--font-mono); color:var(--accent);">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>PassRate uses k-Anonymity. It computes the SHA-1 hash locally and sends only the first 5 hex characters of the hash to the HIBP API. The API returns matching prefix suffixes, which are checked locally. Your password is never sent.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">
+            <span>What is a passphrase and why is it recommended?</span>
+            <span style="font-family:var(--font-mono); color:var(--accent);">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>A passphrase is a string of random words (e.g. <code style="color:var(--accent);">correct-horse-battery-staple</code>). It combines high length (and high entropy) with ease of human memorization.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">
+            <span>How does Personal Details Detection protect my account?</span>
+            <span style="font-family:var(--font-mono); color:var(--accent);">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>Attackers often craft targeted dictionaries using OSINT info (names, birthdates). PassRate checks if 3 or more contiguous characters from your personal details appear in your password and alerts you inline.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">
+            <span>Are exported CSV reports protected against formula injection?</span>
+            <span style="font-family:var(--font-mono); color:var(--accent);">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>Yes. All CSV exports automatically sanitize formula triggers (<code style="color:var(--accent);">=</code>, <code style="color:var(--accent);">+</code>, <code style="color:var(--accent);">-</code>, <code style="color:var(--accent);">@</code>) so they can be safely opened in Excel or Google Sheets.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">
+            <span>What is Spatial Information Entropy (bits) and how is it calculated?</span>
+            <span style="font-family:var(--font-mono); color:var(--accent);">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>Information entropy measures password unpredictability in bits (<em>E = L × log2(R)</em>). PassRate adjusts raw entropy with penalty multipliers for character repetition, keyboard walks (<code style="color:var(--accent);">qwerty</code>), and sequential runs (<code style="color:var(--accent);">12345</code>). Entropy above 80 bits resists GPU cluster brute-forcing.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">
+            <span>How does the Bulk Password Analyzer mode differ from Single mode?</span>
+            <span style="font-family:var(--font-mono); color:var(--accent);">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>Single mode provides real-time feedback as you type. Bulk Password Analyzer mode allows you to paste or upload lists of up to 500 passwords, generating batch average metrics, issue breakdown tables, and downloadable CSV/TXT security audit reports.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">
+            <span>What are Phonetic Passwords and when should I use them?</span>
+            <span style="font-family:var(--font-mono); color:var(--accent);">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>Phonetic passwords use alternating consonant-vowel syllable structures (e.g. <code style="color:var(--accent);">Kov-Taz-92!</code>). They are engineered for human voice readability and memory retention, ideal when passwords must be spoken aloud or recalled without notes.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">
+            <span>How does Side-by-Side Differential Comparison work?</span>
+            <span style="font-family:var(--font-mono); color:var(--accent);">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>Differential analysis compares an existing password (A) against a proposed replacement (B) side-by-side. It calculates exact metric deltas (<code style="color:#10b981">+35% score</code>, <code style="color:#10b981">+28 bits entropy</code>) and highlights structural improvements so you verify gains before changing credentials.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false">
+            <span>What should I do if my email address appears in an Email Data Leak report?</span>
+            <span style="font-family:var(--font-mono); color:var(--accent);">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>Immediately change your password on the breached service and any other accounts sharing the same password. Enable Two-Factor Authentication (2FA/MFA), inspect exposed data categories (Financial data, DOB, IP), and use a password generator/manager for unique credentials.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TAB: CONTACT US ===== -->
+    <section id="tab-contact" class="tab-section hidden">
+      <div class="hero">
+        <div class="hero-tag">CONTACT &amp; SUPPORT — Reach Our Security Team</div>
+        <h1 class="hero-title">Get in Touch with PassRate</h1>
+        <p class="hero-sub">Have questions, security reports, technical inquiries, or feedback? Send us a message or reach out via official Gmail.</p>
+      </div>
+
+      <div class="contact-grid">
+        <!-- Official Email Card -->
+        <div class="card contact-card">
+          <div class="card-header-clean margin-bottom-1">
+            <div class="card-title-clean">
+              <span>✉️</span> OFFICIAL EMAIL CONTACT
+            </div>
+            <span class="badge-mono">GMAIL SUPPORT</span>
+          </div>
+          <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1.25rem; line-height:1.5;">
+            Reach out directly to our security &amp; development team for any queries, bug disclosures, partnership requests, or custom feedback.
+          </p>
+
+          <div class="contact-email-box">
+            <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap; width:100%;">
+              <span style="font-size:1.5rem;">📬</span>
+              <div style="flex:1; min-width:200px;">
+                <div style="font-size:0.75rem; font-family:var(--font-mono); color:var(--text-muted); text-transform:uppercase;">Official Gmail Address</div>
+                <a href="mailto:passrate.official@gmail.com" id="contact-email-link" style="font-family:var(--font-mono); font-weight:700; font-size:1.05rem; color:var(--accent); text-decoration:none;">passrate.official@gmail.com</a>
+              </div>
+              <button type="button" class="action-btn-mono" id="btn-copy-contact-email" style="padding:0.4rem 0.8rem; font-size:0.75rem;">
+                <span>📋 COPY GMAIL</span>
+              </button>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:0.75rem; margin-top:1.25rem;">
+            <div class="contact-meta-tile">
+              <span class="meta-icon">⚡</span>
+              <div>
+                <strong>Fast Response</strong>
+                <p>Within 24 hours</p>
+              </div>
+            </div>
+            <div class="contact-meta-tile">
+              <span class="meta-icon">🔒</span>
+              <div>
+                <strong>Zero Knowledge</strong>
+                <p>Strict Data Privacy</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact Form Card -->
+        <div class="card contact-card">
+          <div class="card-header-clean margin-bottom-1">
+            <div class="card-title-clean">
+              <span>💬</span> SEND US A MESSAGE
+            </div>
+            <span class="badge-mono">DIRECT INQUIRY</span>
+          </div>
+
+          <form id="contact-form">
+            <div class="input-group margin-bottom-1">
+              <label for="contact-name" class="input-label">Your Name</label>
+              <input
+                type="text"
+                id="contact-name"
+                class="password-input"
+                placeholder="e.g. Alex Turner"
+                required
+              />
+            </div>
+
+            <div class="input-group margin-bottom-1">
+              <label for="contact-email" class="input-label">Your Email Address</label>
+              <input
+                type="email"
+                id="contact-email"
+                class="password-input"
+                placeholder="e.g. alex@example.com"
+                required
+              />
+            </div>
+
+            <div class="input-group margin-bottom-1">
+              <label for="contact-subject" class="input-label">Inquiry Subject</label>
+              <select id="contact-subject" class="gen-select" style="width:100%; height:auto; padding:0.75rem 1rem;">
+                <option value="General Query">General Query &amp; Feedback</option>
+                <option value="Security Vulnerability">Security &amp; Vulnerability Disclosure</option>
+                <option value="Bug Report">Technical Bug Report</option>
+                <option value="Feature Request">Feature Request</option>
+                <option value="Business / Enterprise">Business &amp; Enterprise Integration</option>
+              </select>
+            </div>
+
+            <div class="input-group margin-bottom-1">
+              <label for="contact-message" class="input-label">Message / Query Details</label>
+              <textarea
+                id="contact-message"
+                class="password-input mono"
+                rows="4"
+                placeholder="Describe your query or feedback here..."
+                style="resize:vertical; min-height:100px; padding:0.75rem 1rem;"
+                required
+              ></textarea>
+            </div>
+
+            <button type="submit" class="generate-btn" id="btn-send-contact-form" style="width:100%; margin-top:0.5rem;">
+              <span>✉️</span>
+              <span>SEND MESSAGE TO PASSRATE</span>
+            </button>
+            <div id="contact-form-banner" class="feedback-banner margin-top-1 hidden"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom-Right Security Assistant Chatbot -->
+  <button class="chatbot-trigger" id="chatbot-toggle" aria-label="Open Security Assistant Chatbot">
+    <span class="chatbot-trigger-icon">🤖</span>
+    <span class="chatbot-notification-dot" id="chatbot-badge"></span>
+  </button>
+
+  <div class="chatbot-panel hidden" id="chatbot-panel">
+    <div class="chatbot-header">
+      <div class="chatbot-title-box">
+        <span style="font-size:1.3rem;">🤖</span>
+        <div>
+          <div class="chatbot-header-title">PassRate Assistant</div>
+          <div class="chatbot-header-sub">Ask any security or feature question</div>
+        </div>
+      </div>
+      <button class="chatbot-close-btn" id="chatbot-close" aria-label="Close Chatbot">✕</button>
+    </div>
+
+    <div class="chatbot-messages" id="chatbot-messages">
+      <div class="chatbot-msg chatbot-msg-bot">
+        <div class="chatbot-avatar">🤖</div>
+        <div class="chatbot-bubble">
+          👋 <strong>Hello! I'm your PassRate Security Assistant.</strong><br/>
+          Ask me any question about password security, entropy math, breach checks, passphrases, or how to use PassRate!<br/><br/>
+          <strong>Quick Questions:</strong>
+          <div class="chatbot-chips-wrap">
+            <button class="chatbot-chip" data-question="What makes a strong password?">💡 Strong Passwords</button>
+            <button class="chatbot-chip" data-question="How does the HIBP breach check work?">🛡️ Breach Checks</button>
+            <button class="chatbot-chip" data-question="Why are passphrases better?">📖 Passphrases</button>
+            <button class="chatbot-chip" data-question="How is spatial entropy calculated?">🧮 Entropy Math</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chatbot-input-bar">
+      <input
+        type="text"
+        id="chatbot-input"
+        class="chatbot-input-field"
+        placeholder="Type a question or test password..."
+        autocomplete="off"
+      />
+      <button type="button" id="chatbot-send" class="chatbot-send-btn">Send ➔</button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>PassRate • Client-Side Security Instrument • Local Processing • No Central Logging</p>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
